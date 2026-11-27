@@ -10,7 +10,6 @@ import {
 import { Input } from '@/pages/admin/components/ui/input';
 import { Button } from '@/pages/admin/components/ui/button';
 import { Search, Plus, Eye, Edit, Trash2 } from 'lucide-react';
-import { cn } from '@/pages/admin/lib/utils';
 
 interface Column<T> {
   key: keyof T | string;
@@ -56,28 +55,36 @@ export function DataTable<T extends { id: string }>({
   );
 
   return (
-    <div className="rounded-xl bg-card border border-border card-shadow">
-      <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between border-b border-border">
-        <h3 className="text-lg font-semibold text-foreground">{title}</h3>
-        <div className="flex items-center gap-3">
-          <div className="relative">
+    <div className="rounded-xl bg-card border border-border card-shadow overflow-hidden">
+      {/* Header with Search and Action */}
+      <div className="flex flex-col gap-4 p-4 sm:p-6 sm:flex-row sm:items-center sm:justify-between border-b border-border">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold text-foreground">{title}</h3>
+          <span className="text-xs font-medium text-muted-foreground bg-muted px-2.5 py-1 rounded-full md:hidden">
+            {filteredData.length} total
+          </span>
+        </div>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
+          <div className="relative flex-1 sm:w-64">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder={searchPlaceholder}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-9 w-64"
+              className="pl-9 w-full"
             />
           </div>
           {canAdd && onAdd && (
-            <Button onClick={onAdd} className="bg-primary hover:bg-primary/90">
+            <Button onClick={onAdd} className="bg-primary hover:bg-primary/90 w-full sm:w-auto justify-center shrink-0">
               <Plus className="mr-2 h-4 w-4" />
               Add New
             </Button>
           )}
         </div>
       </div>
-      <div className="overflow-x-auto">
+
+      {/* Desktop Table View (md and up) */}
+      <div className="hidden md:block overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/50">
@@ -147,6 +154,84 @@ export function DataTable<T extends { id: string }>({
             )}
           </TableBody>
         </Table>
+      </div>
+
+      {/* Dedicated Mobile Card View (below md) */}
+      <div className="block md:hidden p-4 space-y-3 bg-muted/10">
+        {filteredData.length === 0 ? (
+          <div className="text-center py-8 text-muted-foreground">
+            No data found
+          </div>
+        ) : (
+          filteredData.map((item) => (
+            <div
+              key={item.id}
+              className="p-4 rounded-xl bg-card border border-border shadow-sm space-y-3"
+            >
+              {columns.slice(0, 2).map((col, idx) => (
+                <div key={String(col.key)} className={idx === 0 ? "font-bold text-base text-foreground" : "text-sm text-muted-foreground"}>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-xs uppercase tracking-wider text-muted-foreground/70 font-semibold">{col.label}</span>
+                    <span className="text-foreground font-medium text-right">
+                      {col.render ? col.render(item) : String((item as Record<string, unknown>)[col.key as string] ?? '')}
+                    </span>
+                  </div>
+                </div>
+              ))}
+
+              {columns.length > 2 && (
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/50 text-xs">
+                  {columns.slice(2).map((col) => (
+                    <div key={String(col.key)} className="space-y-0.5">
+                      <span className="text-muted-foreground/70 font-medium block">{col.label}</span>
+                      <span className="text-foreground font-semibold block truncate">
+                        {col.render ? col.render(item) : String((item as Record<string, unknown>)[col.key as string] ?? '')}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {showActions && (
+                <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+                  {onView && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onView(item)}
+                      className="h-9 px-3 text-xs gap-1.5 flex-1 justify-center"
+                    >
+                      <Eye className="h-3.5 w-3.5 text-secondary" />
+                      View
+                    </Button>
+                  )}
+                  {canEdit && onEdit && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onEdit(item)}
+                      className="h-9 px-3 text-xs gap-1.5 flex-1 justify-center text-primary border-primary/30 hover:bg-primary/10"
+                    >
+                      <Edit className="h-3.5 w-3.5" />
+                      Edit
+                    </Button>
+                  )}
+                  {canDelete && onDelete && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onDelete(item)}
+                      className="h-9 px-3 text-xs gap-1.5 flex-1 justify-center text-destructive border-destructive/30 hover:bg-destructive/10"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Delete
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
+          ))
+        )}
       </div>
     </div>
   );

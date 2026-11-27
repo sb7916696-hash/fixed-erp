@@ -206,7 +206,7 @@ export default function SuperAdminAnnouncements() {
                         <h1 className="text-2xl font-bold text-foreground">Announcements</h1>
                         <p className="text-muted-foreground">Post and manage announcements across the institution</p>
                     </div>
-                    <Button onClick={() => setShowForm(!showForm)} className="bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20">
+                    <Button onClick={() => setShowForm(!showForm)} className="bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 w-full sm:w-auto justify-center">
                         {showForm ? <X className="w-4 h-4 mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
                         {showForm ? 'Cancel POST' : 'New Announcement'}
                     </Button>

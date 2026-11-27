@@ -165,7 +165,7 @@ const Faculty = (sequelize) => {
 
     // Faculty can be assigned to many subjects through faculty_subject_assignments
     FacultyModel.belongsToMany(models.Subject, {
-      through: 'faculty_subject_assignments',
+      through: models.FacultySubjectAssignment,
       foreignKey: 'faculty_id',
       otherKey: 'subject_id',
       as: 'subjects',

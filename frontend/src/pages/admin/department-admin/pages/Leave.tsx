@@ -266,22 +266,22 @@ export default function Leave() {
       )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="mb-6">
-          <TabsTrigger value="approvals" className="flex items-center gap-2 text-secondary">
-            <CheckCircle2 className="w-4 h-4" />
-            Leave Approvals
+        <TabsList className="mb-6 grid grid-cols-2 sm:grid-cols-4 gap-2 h-auto p-1.5 w-full">
+          <TabsTrigger value="approvals" className="flex items-center justify-center gap-1.5 text-secondary py-2 text-xs sm:text-sm">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span className="truncate">Approvals</span>
           </TabsTrigger>
-          <TabsTrigger value="apply" className="flex items-center gap-2">
-            <PlusCircle className="w-4 h-4" />
-            Apply Leave
+          <TabsTrigger value="apply" className="flex items-center justify-center gap-1.5 py-2 text-xs sm:text-sm">
+            <PlusCircle className="w-4 h-4 shrink-0" />
+            <span className="truncate">Apply</span>
           </TabsTrigger>
-          <TabsTrigger value="status" className="flex items-center gap-2">
-            <FileText className="w-4 h-4" />
-            My Requests
+          <TabsTrigger value="status" className="flex items-center justify-center gap-1.5 py-2 text-xs sm:text-sm">
+            <FileText className="w-4 h-4 shrink-0" />
+            <span className="truncate">My Requests</span>
           </TabsTrigger>
-          <TabsTrigger value="approved" className="flex items-center gap-2 text-success">
-            <CheckCircle2 className="w-4 h-4" />
-            Approved Requests
+          <TabsTrigger value="approved" className="flex items-center justify-center gap-1.5 text-success py-2 text-xs sm:text-sm">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span className="truncate">Approved</span>
           </TabsTrigger>
         </TabsList>
 

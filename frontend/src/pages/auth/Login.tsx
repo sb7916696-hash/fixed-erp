@@ -252,7 +252,7 @@ export default function Login() {
             <div className="space-y-2">
               <Label htmlFor="email" className="flex items-center gap-2">
                 <Mail className="h-4 w-4" />
-                Email or Faclty / Student ID
+                Email or Faculty / Student ID
               </Label>
               <Input
                 id="email"

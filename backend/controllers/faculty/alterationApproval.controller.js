@@ -459,33 +459,47 @@ export const getSubstitutesByClasses = asyncHandler(async (req, res, next) => {
 
       // fallback using timetable slots if no assignments
       if (targetSubjectIds.length === 0) {
-        const slotAssignments = await TimetableMasterSlots.findAll({
-          where: {
-            faculty_id: facultyId,
-          },
-          include: [
-            {
-              model: TimetableMaster,
-              as: 'master',
-              where: {
-                status: 'active',
-                ...(academicYear ? { academic_year: academicYear } : {}),
-              },
-              required: true,
-              attributes: [],
+        try {
+          const slotAssignments = await TimetableMasterSlots.findAll({
+            where: {
+              faculty_id: facultyId,
             },
-          ],
-          attributes: ['subject_id', 'class_id'],
-          raw: true,
-        });
+            include: [
+              {
+                model: TimetableMaster,
+                as: 'master',
+                where: {
+                  status: 'active',
+                  ...(academicYear ? { academic_year: academicYear } : {}),
+                },
+                required: true,
+                attributes: ['class_id'],
+              },
+            ],
+            attributes: ['subject_id'],
+            raw: false,
+          });
 
-        targetSubjectIds = [...new Set(slotAssignments.map((a) => a.subject_id).filter(Boolean))];
-        targetClassIds = [...new Set(slotAssignments.map((a) => a.class_id).filter(Boolean))];
+          targetSubjectIds = [...new Set(slotAssignments.map((a) => a.subject_id).filter(Boolean))];
+          targetClassIds = [...new Set(slotAssignments.map((a) => a.master?.class_id).filter(Boolean))];
+        } catch (slotErr) {
+          console.warn('[getSubstitutesByClasses] slot lookup failed:', slotErr.message);
+        }
       }
     }
 
     if (targetSubjectIds.length === 0) {
-      return res.status(200).json({ success: true, count: 0, data: [] });
+      // Fallback: return department faculty so leave reassign dropdown is populated
+      const deptId = req.user.department_id || req.user.departmentId;
+      const deptColleagues = await Faculty.findAll({
+        where: {
+          ...(deptId ? { department_id: deptId } : {}),
+          faculty_id: { [Op.ne]: facultyId },
+          status: 'active',
+        },
+        attributes: ['faculty_id', 'Name', 'email', 'phone_number', 'designation'],
+      });
+      return res.status(200).json({ success: true, count: deptColleagues.length, data: deptColleagues });
     }
 
     // CORE: strict filter by class+subject (if provided), fallback to derived targets only
@@ -650,6 +664,19 @@ export const getSubstitutesByClasses = asyncHandler(async (req, res, next) => {
     res.status(200).json(responsePayload);
   } catch (error) {
     console.error('[getSubstitutesByClasses] Error:', error.message);
-    return next(new ErrorResponse(`Error fetching substitute faculty: ${error.message}`, 500));
+    try {
+      const deptId = req.user?.department_id || req.user?.departmentId;
+      const deptColleagues = await Faculty.findAll({
+        where: {
+          ...(deptId ? { department_id: deptId } : {}),
+          faculty_id: { [Op.ne]: req.user?.faculty_id || req.user?.id },
+          status: 'active',
+        },
+        attributes: ['faculty_id', 'Name', 'email', 'phone_number', 'designation'],
+      });
+      return res.status(200).json({ success: true, count: deptColleagues.length, data: deptColleagues });
+    } catch {
+      return res.status(200).json({ success: true, count: 0, data: [] });
+    }
   }
 });

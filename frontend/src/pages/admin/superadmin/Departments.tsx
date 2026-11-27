@@ -35,8 +35,10 @@ export default function SuperAdminDepartments() {
       if (result.success) {
         setDepartments(result.data.map((d: any) => ({
           ...d,
-          id: d._id,
-          headOfDepartment: d.headOfDepartment || 'N/A',
+          id: d.id || d._id,
+          code: d.short_name || d.code || '',
+          name: d.full_name || d.name || '',
+          headOfDepartment: d.headOfDepartment || d.head_of_department || 'N/A',
           facultyCount: d.facultyCount || 0,
           studentCount: d.studentCount || 0
         })));

@@ -1,96 +1,121 @@
-import { fileURLToPath } from 'url';
-import path from 'path';
 import fs from 'fs';
-import mysql from 'mysql2/promise';
-import * as dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { sequelize } from './config/db.js';
+import { up as upEmis } from './migrations/add_emis_no_to_student_profile.js';
+import { up as upMultiLevel } from './migrations/add_multilevel_approval_to_leave.js';
+import initModels from './models/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-dotenv.config({ path: path.join(__dirname, '../.env') });
-
-async function migrate() {
-  let connection;
+const runMigrations = async () => {
   try {
-    console.log('🔄 Starting database migration...\n');
+    console.log('Starting migrations...');
 
-    // Create connection
-    connection = await mysql.createConnection({
-      host: process.env.DB_HOST,
-      user: process.env.DB_USER,
-      password: process.env.DB_PASS,
-      database: process.env.DB_NAME,
-      port: process.env.DB_PORT || 3306,
-      multipleStatements: true,
-    });
+    // Initialize all models (associations)
+    initModels();
 
-    console.log('✅ Connected to database:', process.env.DB_NAME);
+    // Migration 1: Add EMIS number to student profile
+    console.log('\n📋 Running Migration 1: Add EMIS number to student profile...');
+    try {
+      await upEmis(sequelize.getQueryInterface(), sequelize.Sequelize);
+      console.log('✓ Migration 1 completed successfully');
+    } catch (error) {
+      console.warn('⚠ Migration 1 warning:', error.message);
+      // Continue to next migration even if this one fails
+    }
 
-    // Read SQL migration file
-    const sqlFile = path.join(__dirname, '001-create-lesson-plan-tables.sql');
-    const sql = fs.readFileSync(sqlFile, 'utf-8');
+    // Migration 2: Add multi-level approval fields to Leave table
+    console.log('\n📋 Running Migration 2: Add multi-level approval to Leave...');
+    try {
+      await upMultiLevel(sequelize.getQueryInterface(), sequelize.Sequelize);
+      console.log('✓ Migration 2 completed successfully');
+    } catch (error) {
+      console.error('✗ Migration 2 failed:', error.message);
+      throw error;
+    }
 
-    console.log('\n📋 Executing migration SQL...\n');
-
-    // Split by semicolon and filter empty statements
-    const statements = sql
-      .split(';')
-      .map(stmt => stmt.trim())
-      .filter(stmt => stmt.length > 0 && !stmt.startsWith('--') && stmt.length > 5);
-
-    let successCount = 0;
-    let skipCount = 0;
-
-    // Execute each statement
-    for (const statement of statements) {
-      try {
-        const shortStmt = statement.substring(0, 80).replace(/\n/g, ' ') + '...';
-        process.stdout.write(`⚙️  ${shortStmt}`);
-        
-        await connection.query(statement);
-        
-        console.log(' ✓');
-        successCount++;
-      } catch (error) {
-        // Check if it's a "table already exists" or "column already exists" error
-        if (
-          error.message.includes('already exists') ||
-          error.message.includes('Duplicate') ||
-          error.message.includes('Duplicate key')
-        ) {
-          console.log(' ⊘ (already exists)');
-          skipCount++;
-        } else {
-          console.log(` ✗\n   Error: ${error.message}`);
-          // Don't throw - continue with other statements
+    // Migration 3: Create Course Lesson Plans tables
+    console.log('\n📋 Running Migration 3: Create Course Lesson Plans tables...');
+    try {
+      const sqlPath = path.join(__dirname, 'migrations', 'create_course_lesson_plans.sql');
+      const sql = fs.readFileSync(sqlPath, 'utf8');
+      
+      // Split statements by semicolon
+      const statements = sql
+        .split(';')
+        .map(s => s.trim())
+        .filter(s => s && !s.startsWith('--') && !s.startsWith('/*'));
+      
+      console.log(`  Found ${statements.length} SQL statements to execute...`);
+      
+      for (let i = 0; i < statements.length; i++) {
+        const stmt = statements[i];
+        try {
+          await sequelize.query(stmt + ';');
+          console.log(`  ✓ Statement ${i + 1}/${statements.length} executed`);
+        } catch (err) {
+          // Check if error is about table already existing
+          if (err.message && (err.message.includes('already exists') || err.message.includes('ER_TABLE_EXISTS_ERROR'))) {
+            console.log(`  ℹ Statement ${i + 1}/${statements.length}: Entity already exists (skipped)`);
+          } else {
+            throw err;
+          }
         }
       }
+      
+      console.log('✓ Migration 3 completed successfully');
+      console.log('  Tables created: course_lesson_plans, period_topic_log');
+      console.log('  Views created: course_lesson_plan_progress, course_file_section_x');
+    } catch (error) {
+      console.error('✗ Migration 3 failed:', error.message);
+      throw error;
     }
 
-    console.log('\n' + '='.repeat(60));
-    console.log('📊 Migration Summary:');
-    console.log(`   ✅ Successfully executed: ${successCount} statements`);
-    console.log(`   ⊘  Skipped (already exist): ${skipCount} statements`);
-    console.log('='.repeat(60));
+    // Migration 4: Add approval status fields to course_lesson_plans
+    console.log('\n📋 Running Migration 4: Add approval status fields to course_lesson_plans...');
+    try {
+      const sqlPath = path.join(__dirname, 'migrations', 'add-approval-fields-to-course-lesson-plans.sql');
+      const sql = fs.readFileSync(sqlPath, 'utf8');
+      
+      // Split statements by semicolon
+      const statements = sql
+        .split(';')
+        .map(s => s.trim())
+        .filter(s => s && !s.startsWith('--') && !s.startsWith('/*'));
+      
+      console.log(`  Found ${statements.length} SQL statements to execute...`);
+      
+      for (let i = 0; i < statements.length; i++) {
+        const stmt = statements[i];
+        try {
+          await sequelize.query(stmt + ';');
+          console.log(`  ✓ Statement ${i + 1}/${statements.length} executed`);
+        } catch (err) {
+          // Check if error is about column/index already existing
+          if (err.message && (err.message.includes('already exists') || err.message.includes('ER_DUP_FIELDNAME') || err.message.includes('ER_DUP_KEYNAME'))) {
+            console.log(`  ℹ Statement ${i + 1}/${statements.length}: Already exists (skipped)`);
+          } else {
+            throw err;
+          }
+        }
+      }
+      
+      console.log('✓ Migration 4 completed successfully');
+      console.log('  Columns added: approval_status, approval_remarks, approved_by, approved_date');
+    } catch (error) {
+      console.error('✗ Migration 4 failed:', error.message);
+      throw error;
+    }
 
-    console.log('\n✅ Migration completed successfully!\n');
-    console.log('📝 Created/Updated:');
-    console.log('   • course_lesson_plans table');
-    console.log('   • period_topic_log table');
-    console.log('   • lesson_plan_id column on student_attendance');
-    console.log('   • All foreign key constraints');
-    console.log('   • All performance indexes\n');
-
+    console.log('\n✅ All migrations completed successfully!\n');
     process.exit(0);
   } catch (error) {
-    console.error('\n❌ Migration failed:', error.message);
+    console.error('\n✗ Migration process failed:', error.message);
     console.error(error);
     process.exit(1);
-  } finally {
-    if (connection) {
-      await connection.end();
-    }
   }
-}
+};
 
-migrate();
+runMigrations();

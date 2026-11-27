@@ -471,6 +471,13 @@ export const getMyClassTimetable = asyncHandler(async (req, res, next) => {
           }
         });
       }
+      if (body.success && !body.timetableMaster) {
+        return originalJson.call(this, {
+          success: true,
+          data: null,
+          message: body.message || 'No active timetable found for this class'
+        });
+      }
       return originalJson.call(this, body);
     };
 
@@ -514,7 +521,7 @@ export const getEffectiveClassTimetable = asyncHandler(async (req, res, next) =>
     );
 
     if (!masterRows || masterRows.length === 0) {
-      return res.status(404).json({ success: false, message: 'No active timetable found for this class' });
+      return res.status(200).json({ success: true, message: 'No active timetable found for this class', data: null, slots: [] });
     }
 
     const master = masterRows[0];

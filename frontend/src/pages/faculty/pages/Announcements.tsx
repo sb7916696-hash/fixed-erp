@@ -77,7 +77,7 @@ export default function FacultyAnnouncementsPage() {
                         View announcements and post new ones
                     </p>
                 </div>
-                <Button onClick={() => setShowForm(!showForm)} className="bg-primary hover:bg-primary/90">
+                <Button onClick={() => setShowForm(!showForm)} className="bg-primary hover:bg-primary/90 w-full sm:w-auto justify-center">
                     {showForm ? <X className="w-4 h-4 mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
                     {showForm ? "Cancel" : "Make Announcement"}
                 </Button>

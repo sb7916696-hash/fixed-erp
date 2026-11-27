@@ -36,23 +36,36 @@ export const getAnnouncements = asyncHandler(async (req, res) => {
             { type: sequelize.QueryTypes.SELECT }
         );
     } else {
-        // Role check via LIKE (avoids JSON_CONTAINS quoting issues)
+        // Role check via LIKE with parameterized replacements
         const deptSQL = departmentCode
-            ? `AND (a.department IS NULL OR a.department = ${sequelize.escape(departmentCode)})`
-            : 'AND a.department IS NULL';
+            ? `AND (a.department IS NULL OR a.department = :dept)`
+            : '';
+
+        const roleConditions = [
+            `a.targetRole LIKE '%"all"%'`,
+            `a.targetRole LIKE :rolePattern`,
+            `a.createdById = :userId`
+        ];
+        if (role === 'department-admin' || role === 'departmentadmin' || role === 'hod') {
+            roleConditions.push(`a.targetRole LIKE '%"faculty"%'`);
+        }
 
         rows = await sequelize.query(
             `SELECT a.*, u.id as createdBy_id, u.name as createdBy_name, u.avatar as createdBy_avatar
              FROM announcements a
              LEFT JOIN users u ON a.createdById = u.id
              WHERE a.isActive = 1
-               AND (
-                     a.targetRole LIKE '%"all"%'
-                  OR a.targetRole LIKE ${sequelize.escape(`%"${role}"%`)}
-               )
+               AND (${roleConditions.join(' OR ')})
                ${deptSQL}
              ORDER BY a.createdAt DESC`,
-            { type: sequelize.QueryTypes.SELECT }
+            { 
+                type: sequelize.QueryTypes.SELECT,
+                replacements: {
+                    dept: departmentCode || '',
+                    rolePattern: `%"${role}"%`,
+                    userId: Number(req.user.id) || 0
+                }
+            }
         );
     }
 

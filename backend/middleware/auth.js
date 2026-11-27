@@ -101,7 +101,6 @@ export const protect = asyncHandler(async (req, res, next) => {
           'Name',
           'email',
           'phone_number',
-          'password',
           'role_id',
           'department_id',
           'designation',
@@ -187,6 +186,7 @@ export const protect = asyncHandler(async (req, res, next) => {
     }
 
     req.user = await withTimeout(User.findByPk(decoded.id, {
+      attributes: { exclude: ['password'] },
       include: [{
         model: models.Role,
         as: 'role',

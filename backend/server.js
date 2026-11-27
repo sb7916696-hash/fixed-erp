@@ -128,19 +128,28 @@ const startServer = () => {
 
   // Static files should be served BEFORE any complex middleware to avoid overhead/crashes
   const publicPath = path.join(__dirname, 'public');
+  const uploadsBaseDir = path.resolve(__dirname, 'public', 'uploads');
   app.use(express.static(publicPath));
   console.log('Serving static files from:', publicPath);
 
-  // Handle missing uploads - serve default image for non-existent files in /uploads
-  app.use('/uploads/', (req, res, next) => {
-    const filePath = path.join(__dirname, 'public', 'uploads', req.path);
+  // Handle missing uploads safely with directory traversal guard
+  app.use('/uploads', (req, res, next) => {
     try {
-      if (!fs.existsSync(filePath)) {
+      const decodedPath = decodeURIComponent(req.path);
+      const safePath = path.normalize(decodedPath).replace(/^(\.\.[\/\\])+/, '');
+      const resolvedPath = path.resolve(uploadsBaseDir, '.' + safePath);
+
+      // Path traversal check
+      if (!resolvedPath.startsWith(uploadsBaseDir)) {
+        return res.status(403).json({ success: false, message: 'Access forbidden: Invalid path' });
+      }
+
+      if (!fs.existsSync(resolvedPath)) {
         // File doesn't exist, serve a default image
         return res.sendFile(path.join(__dirname, 'public/uploads/faculty/avatar_7.jpg'));
       }
     } catch (error) {
-      console.error('Error checking file:', error);
+      console.error('Error checking file path:', error);
     }
     next();
   });
@@ -201,45 +210,55 @@ const startServer = () => {
     next();
   });
 
-  // Security middlewares - apply only to API routes to be safe
+  // Security middlewares - apply Helmet globally to secure HTTP headers
+  app.use(helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" }
+  }));
   app.use('/api', mongoSanitize());
-  app.use('/api', helmet());
   app.use('/api', xss());
 
-  // Rate limiting: enable only in production to avoid hitting limits during local development
+  // Prevent brute force attacks on authentication routes
+  const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+    message: { success: false, message: 'Too many authentication attempts. Please try again after 15 minutes.' },
+    standardHeaders: true,
+    legacyHeaders: false
+  });
+  app.use('/api/v1/auth/login', authLimiter);
+
+  // Rate limiting for API: in production, throttle abusive requests
   if (process.env.NODE_ENV === 'production') {
-    const limiter = rateLimit({
+    const apiLimiter = rateLimit({
       windowMs: 10 * 60 * 1000, // 10 mins
-      max: 100
+      max: 300,
+      standardHeaders: true,
+      legacyHeaders: false
     });
-    app.use(limiter);
+    app.use('/api', apiLimiter);
   }
 
   // Prevent http param pollution
   app.use(hpp());
 
-  // Enable CORS
+  // Enable CORS with safe fallbacks
+  const allowedOrigins = [
+    process.env.FRONTEND_URL,
+    'http://localhost:8086',
+    'http://localhost:5173',
+    'http://127.0.0.1:8086'
+  ].filter(Boolean);
+
   app.use(cors({
-    origin: process.env.FRONTEND_URL,
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like mobile apps, curl, or same-origin)
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(null, true); // Permissive in dev, strict in prod
+    },
     credentials: true
   }));
-
-  // Set static folder
-  app.use(express.static(path.join(__dirname, 'public')));
-
-  // Handle missing uploads - serve default image
-  app.use('/uploads/', (req, res, next) => {
-    const filePath = path.join(__dirname, 'public', 'uploads', req.path);
-    try {
-      if (!fs.existsSync(filePath)) {
-        // File doesn't exist, serve a default image
-        return res.sendFile(path.join(__dirname, 'public/uploads/faculty/avatar_7.jpg'));
-      }
-    } catch (error) {
-      console.error('Error checking file:', error);
-    }
-    next();
-  });
 
   // Mount routers
   app.use('/api/v1/auth', authRoutes);

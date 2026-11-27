@@ -123,18 +123,22 @@ const StudentClassTimetable: React.FC = () => {
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
+        const errorData = await response.json().catch(() => ({}));
         throw new Error(errorData.message || 'Failed to fetch timetable');
       }
 
       const data = await response.json();
       console.log('[TIMETABLE] Fetched data:', data);
 
-      setTimetable(data.data);
-      toast({
-        title: '✅ Timetable Loaded',
-        description: 'Your class timetable has been loaded successfully'
-      });
+      if (data.data) {
+        setTimetable(data.data);
+        toast({
+          title: '✅ Timetable Loaded',
+          description: 'Your class timetable has been loaded successfully'
+        });
+      } else {
+        setTimetable(null);
+      }
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : 'Failed to fetch timetable';
       setError(errorMsg);

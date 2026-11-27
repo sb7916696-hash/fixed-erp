@@ -73,8 +73,9 @@ const badgeVariants = {
     }
 };
 
-interface IntegratedNotificationBellProps {
-    // No props needed - uses location context for routing
+export interface IntegratedNotificationBellProps {
+    darkNav?: boolean;
+    className?: string;
 }
 
 const CLEARED_NOTIFS_KEY = 'cn_cleared_notification_ids';
@@ -110,7 +111,7 @@ function persistSeenIds(ids: Set<string>) {
     } catch { /* ignore */ }
 }
 
-export function IntegratedNotificationBell({ }: IntegratedNotificationBellProps) {
+export function IntegratedNotificationBell({ darkNav = false, className }: IntegratedNotificationBellProps) {
     const navigate = useNavigate();
     const location = useLocation();
     const [isOpen, setIsOpen] = useState(false);
@@ -255,7 +256,7 @@ export function IntegratedNotificationBell({ }: IntegratedNotificationBellProps)
     };
 
     return (
-        <div className="relative">
+        <div className={cn("relative", className)}>
             <motion.button
                 ref={buttonRef}
                 onClick={() => setIsOpen(!isOpen)}
@@ -264,9 +265,13 @@ export function IntegratedNotificationBell({ }: IntegratedNotificationBellProps)
                 animate={unreadCount > 0 && !isOpen ? "ringing" : "idle"}
                 className={cn(
                     "relative p-2.5 rounded-xl transition-all duration-300 flex items-center justify-center overflow-visible",
-                    unreadCount > 0
-                        ? "bg-primary/5 hover:bg-primary/10 border border-primary/25 hover:border-primary/45 shadow-[0_0_12px_rgba(59,130,246,0.15)]"
-                        : "bg-transparent hover:bg-accent border border-transparent hover:border-border/60"
+                    darkNav
+                        ? (unreadCount > 0
+                            ? "bg-white/20 hover:bg-white/30 border border-white/30 text-white shadow-sm"
+                            : "bg-white/10 hover:bg-white/20 border border-white/10 text-white")
+                        : (unreadCount > 0
+                            ? "bg-primary/5 hover:bg-primary/10 border border-primary/25 hover:border-primary/45 shadow-[0_0_12px_rgba(59,130,246,0.15)] text-primary"
+                            : "bg-transparent hover:bg-accent border border-transparent hover:border-border/60 text-foreground")
                 )}
                 aria-label="Notifications"
             >
@@ -274,10 +279,15 @@ export function IntegratedNotificationBell({ }: IntegratedNotificationBellProps)
                 {unreadCount > 0 && !isOpen && (
                     <motion.div
                         animate={{
-                            boxShadow: [
-                                "0 0 0 0px rgba(59, 130, 246, 0.4)",
-                                "0 0 0 8px rgba(59, 130, 246, 0)"
-                            ]
+                            boxShadow: darkNav
+                                ? [
+                                    "0 0 0 0px rgba(255, 255, 255, 0.4)",
+                                    "0 0 0 8px rgba(255, 255, 255, 0)"
+                                ]
+                                : [
+                                    "0 0 0 0px rgba(59, 130, 246, 0.4)",
+                                    "0 0 0 8px rgba(59, 130, 246, 0)"
+                                ]
                         }}
                         transition={{
                             duration: 2,
@@ -291,9 +301,9 @@ export function IntegratedNotificationBell({ }: IntegratedNotificationBellProps)
                 <motion.div variants={bellVariants}>
                     <Bell className={cn(
                         "w-5 h-5 transition-colors duration-300",
-                        unreadCount > 0
-                            ? "text-primary fill-primary/10"
-                            : "text-foreground"
+                        darkNav
+                            ? (unreadCount > 0 ? "text-white fill-white/20" : "text-white")
+                            : (unreadCount > 0 ? "text-primary fill-primary/10" : "text-foreground")
                     )} />
                 </motion.div>
 
@@ -317,22 +327,38 @@ export function IntegratedNotificationBell({ }: IntegratedNotificationBellProps)
                             }}
                             className="absolute bg-destructive rounded-full w-4 h-4"
                         />
-                        <div className="relative bg-destructive text-white text-[9px] font-black rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center border-2 border-background shadow-sm">
+                        <div className={cn(
+                            "relative bg-destructive text-white text-[9px] font-black rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center border-2 shadow-sm",
+                            darkNav ? "border-[#800000]" : "border-background"
+                        )}>
                             {unreadCount > 9 ? "9+" : unreadCount}
                         </div>
                     </motion.div>
                 )}
             </motion.button>
 
+            {/* Mobile Backdrop Overlay */}
+            <AnimatePresence>
+                {isOpen && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 bg-black/40 backdrop-blur-xs z-[95] sm:hidden"
+                        onClick={() => setIsOpen(false)}
+                    />
+                )}
+            </AnimatePresence>
+
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
                         ref={dropdownRef}
-                        initial={{ opacity: 0, scale: 0.95, y: 10, x: 20 }}
-                        animate={{ opacity: 1, scale: 1, y: 0, x: 0 }}
-                        exit={{ opacity: 0, scale: 0.95, y: 10, x: 20 }}
+                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.95, y: 10 }}
                         transition={{ duration: 0.2 }}
-                        className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-card border border-border rounded-2xl shadow-2xl z-[100] overflow-hidden"
+                        className="fixed inset-x-3 top-16 max-w-sm mx-auto sm:max-w-none sm:mx-0 sm:inset-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-card border border-border rounded-2xl shadow-2xl z-[110] overflow-hidden"
                     >
                         {/* Header */}
                         <div className="flex items-center justify-between p-4 border-b border-border bg-muted/50">

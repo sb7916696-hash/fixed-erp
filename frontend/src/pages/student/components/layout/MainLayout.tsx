@@ -2,6 +2,8 @@ import { useState, useEffect, ReactNode } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
+import { MobileBottomNav } from '@/components/common/MobileBottomNav';
+import { IntegratedNotificationBell } from '@/components/common/IntegratedNotificationBell';
 import { cn } from '@/pages/student/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, GraduationCap } from 'lucide-react';
@@ -29,16 +31,19 @@ export default function MainLayout({ children }: { children?: ReactNode }) {
           <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
             <GraduationCap className="w-5 h-5 text-white" />
           </div>
-          <span className="font-serif font-bold text-lg">NSCET Student</span>
+          <span className="font-serif font-bold text-lg">NSCET</span>
         </div>
-        <button 
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="p-2 hover:bg-white/10 rounded-lg transition-colors"
-          tabIndex={0}
-          aria-label="Toggle Menu"
-        >
-          {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <IntegratedNotificationBell darkNav />
+          <button 
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+            tabIndex={0}
+            aria-label="Toggle Menu"
+          >
+            {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
       </div>
 
       <Sidebar
@@ -54,17 +59,22 @@ export default function MainLayout({ children }: { children?: ReactNode }) {
         'ml-0',
         isSidebarCollapsed ? 'lg:ml-20' : 'lg:ml-[280px]'
       )}>
-        <Navbar />
+        <div className="hidden lg:block">
+          <Navbar />
+        </div>
 
         <motion.main
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
-          className="p-4 md:p-6 lg:p-8 max-w-7xl mx-auto w-full flex-1"
+          className="p-4 md:p-6 lg:p-8 pb-24 lg:pb-8 max-w-7xl mx-auto w-full flex-1"
         >
           {children || <Outlet />}
         </motion.main>
       </div>
+
+      {/* Mobile Bottom Navigation */}
+      <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
 
       {/* Mobile Overlay */}
       <AnimatePresence>

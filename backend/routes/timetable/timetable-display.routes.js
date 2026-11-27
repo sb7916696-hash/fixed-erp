@@ -30,8 +30,8 @@ router.get('/view/:classId', getEffectiveClassTimetable);
 // Get faculty timetable
 router.get('/faculty/:facultyId', getFacultyTimetable);
 
-// Get my timetable (logged-in faculty)
-router.get('/my-timetable', authorize('faculty'), getMyTimetable);
+// Get my timetable (logged-in faculty or department admin)
+router.get('/my-timetable', authorize('faculty', 'department-admin', 'timetable-incharge'), getMyTimetable);
 
 // Get my class timetable (logged-in student)
 router.get('/my-class-timetable', authorize('student'), getMyClassTimetable);

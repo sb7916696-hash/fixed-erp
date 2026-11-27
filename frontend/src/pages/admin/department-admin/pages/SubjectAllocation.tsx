@@ -561,18 +561,18 @@ export default function SubjectAllocation() {
           </div>
 
           {/* Tabs */}
-          <div className="flex gap-1 bg-white rounded-lg shadow p-1 mb-6 w-fit">
+          <div className="flex flex-wrap sm:flex-nowrap gap-1 bg-white rounded-lg shadow p-1 mb-6 w-full sm:w-fit max-w-full">
             {(['curriculum', 'faculty-allocation', 'allocations'] as const).map(tab => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-6 py-2 rounded-md font-semibold text-sm transition-all capitalize ${
+                className={`flex-1 sm:flex-initial px-3 sm:px-6 py-2 rounded-md font-semibold text-xs sm:text-sm text-center transition-all capitalize whitespace-nowrap ${
                   activeTab === tab
-                    ? 'bg-[#790c0c] text-white'
+                    ? 'bg-[#790c0c] text-white shadow-sm'
                     : 'text-gray-600 hover:bg-gray-100'
                 }`}
               >
-                {tab === 'curriculum' ? 'Curriculum Mapping' : tab === 'faculty-allocation' ? 'Faculty Subject Allocation' : 'Allocations'}
+                {tab === 'curriculum' ? 'Curriculum' : tab === 'faculty-allocation' ? 'Faculty Allocation' : 'Allocations'}
               </button>
             ))}
           </div>

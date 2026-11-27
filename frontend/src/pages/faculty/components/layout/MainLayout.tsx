@@ -1,5 +1,6 @@
 import { ReactNode, useState, useEffect } from "react";
 import { AppSidebar } from "./AppSidebar";
+import { MobileBottomNav } from "@/components/common/MobileBottomNav";
 import { motion, AnimatePresence } from "framer-motion";
 import { Calendar, Clock, Menu, X } from "lucide-react";
 import { cn } from "@/pages/faculty/lib/utils";
@@ -122,11 +123,14 @@ export function MainLayout({ children, hideHeader = false }: MainLayoutProps) {
           transition={{ duration: 0.3 }}
           className="flex-1"
         >
-          <div className="p-4 md:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+          <div className="p-4 md:p-6 lg:p-8 pb-24 lg:pb-8 max-w-7xl mx-auto w-full">
             {children}
           </div>
         </motion.main>
       </motion.div>
+
+      {/* Mobile Bottom Navigation */}
+      <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
 
       {/* Mobile Overlay */}
       <AnimatePresence>

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { AppSidebar } from './AppSidebar';
 import { IntegratedNotificationBell } from '@/components/common/IntegratedNotificationBell';
+import { MobileBottomNav } from '@/components/common/MobileBottomNav';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, GraduationCap } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -50,7 +51,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <IntegratedNotificationBell />
+          <IntegratedNotificationBell darkNav />
           <button 
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             className="p-2 hover:bg-white/10 rounded-xl transition-all active:scale-95"
@@ -93,10 +94,13 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-5 md:p-8 lg:p-10 max-w-7xl mx-auto w-full transition-all">
+        <main className="flex-1 p-4 sm:p-5 md:p-8 lg:p-10 pb-24 lg:pb-10 max-w-7xl mx-auto w-full transition-all">
           {children}
         </main>
       </div>
+
+      {/* Mobile Bottom Navigation */}
+      <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
 
       {/* Mobile Overlay */}
       <AnimatePresence>

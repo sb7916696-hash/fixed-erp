@@ -376,14 +376,14 @@ export default function Leave() {
       </div>
 
       {/* Tabs */}
-      <div className="mb-6 flex gap-2 border-b border-border">
+      <div className="mb-6 flex flex-wrap gap-1.5 sm:gap-2 border-b border-border pb-2">
         {['all', 'pending', 'approved', 'rejected', 'cancelled'].map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab as any)}
-            className={`px-4 py-2 font-medium text-sm transition-colors border-b-2 ${activeTab === tab
-              ? 'border-primary text-primary'
-              : 'border-transparent text-muted-foreground hover:text-foreground'
+            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg font-medium text-xs sm:text-sm transition-colors ${activeTab === tab
+              ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
+              : 'bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted'
               }`}
           >
             {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -411,17 +411,19 @@ export default function Leave() {
               className="section-card p-6 animate-slide-in shadow-sm border border-border/50 hover:shadow-md transition-shadow"
               style={{ animationDelay: `${index * 100}ms` }}
             >
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-start gap-4 flex-1">
-                  <div className="w-12 h-12 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div className="flex items-start gap-3 sm:gap-4 flex-1">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-muted flex items-center justify-center shrink-0">
                     {getStatusIcon(request.overall_status)}
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-2">
                       <h3 className="font-semibold text-lg">
-                        {request.leaveType} Leave
-                        {request.leaveSubType && <span className="text-sm font-normal text-muted-foreground ml-2">({request.leaveSubType})</span>}
+                        {request.leaveType.toLowerCase().includes('leave') ? request.leaveType : `${request.leaveType} Leave`}
+                        {request.leaveSubType && request.leaveSubType !== request.leaveType && (
+                          <span className="text-sm font-normal text-muted-foreground ml-2"> ({request.leaveSubType})</span>
+                        )}
                       </h3>
                       <div className="flex items-center gap-2">
                         <Badge variant={getStatusVariant(request.overall_status)}>
@@ -486,7 +488,7 @@ export default function Leave() {
                 {request.overall_status === 'approved' && (
                   <button
                     onClick={() => handleDownloadCertificate(request)}
-                    className="px-4 py-2 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors flex items-center gap-2 whitespace-nowrap shadow-sm"
+                    className="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors flex items-center justify-center gap-2 whitespace-nowrap shadow-sm shrink-0"
                   >
                     <Download className="w-4 h-4" />
                     <span className="text-sm font-medium">Download</span>
