@@ -1,0 +1,178 @@
+
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Toaster } from '@/components/ui/sonner';
+import { AuthProvider } from '@/contexts/AuthContext';
+
+// Admin Pages
+import SuperAdminDashboard from './pages/admin/superadmin/Dashboard';
+import SuperAdminStudents from './pages/admin/superadmin/Students';
+import SuperAdminFaculty from './pages/admin/superadmin/Faculty';
+import SuperAdminDepartments from './pages/admin/superadmin/Departments';
+import SuperAdminClasses from './pages/admin/superadmin/Classes';
+import SuperAdminReports from './pages/admin/superadmin/Reports';
+import SuperAdminBackup from './pages/admin/superadmin/Backup';
+import SuperAdminAdmins from './pages/admin/superadmin/Admins';
+import SuperAdminTimeTable from './pages/admin/superadmin/TimeTable';
+import SuperAdminFacultyProfile from './pages/admin/superadmin/FacultyProfile';
+import SuperAdminStudentProfile from './pages/admin/superadmin/StudentProfile';
+import SuperAdminAnnouncements from './pages/admin/superadmin/Announcements';
+import SuperAdminAnnouncementDetail from './pages/admin/superadmin/AnnouncementDetail';
+import SuperAdminSubjectManagement from './pages/admin/superadmin/SubjectManagement';
+// Executive Admin Routes
+import ExecutiveAdminRoutes from '@/pages/admin/executive/ExecutiveAdminRoutes';
+
+// academic admin pages
+import AcademicAdminDashboard from './pages/admin/academic/Dashboard';
+import AcademicStudents from './pages/admin/academic/Students';
+import AcademicFaculty from './pages/admin/academic/Faculty';
+import AcademicDepartments from './pages/admin/academic/Departments';
+import AcademicReports from './pages/admin/academic/Reports';
+import AcademicAnnouncements from './pages/admin/academic/Announcements';
+import AcademicAnnouncementDetail from './pages/admin/academic/AnnouncementDetail';
+import ExamCellRoutes from './pages/admin/exam-cell/ExamCellRoutes';
+// authentications   
+import Login from './pages/auth/Login';
+import ExecutiveAdminDashboard from './pages/admin/executive/Dashboard';
+import SecretaryProfile from './pages/admin/secretary/SecretaryProfile';
+import AdminLogin from './pages/auth/AdminLogin';
+import ChangePassword from './pages/auth/ChangePassword';
+import NotFound from './pages/auth/NotFound';
+
+// Faculty Routes
+import FacultyRoutes from './pages/faculty/FacultyRoutes';
+
+// Department Admin Routes
+import DepartmentAdminRoutes from './pages/admin/department-admin/DepartmentAdminRoutes';
+
+// Student Routes
+import StudentRoutes from './pages/student/StudentRoutes';
+
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { Suspense } from 'react';
+
+const queryClient = new QueryClient();
+
+// Suppress Sonner state warning - it's a library internals issue that doesn't affect functionality
+// Using a more robust approach with early init before any renders
+if (typeof window !== 'undefined' && !('__errorSuppressed' in window)) {
+  (window as any).__errorSuppressed = true;
+  const originalError = console.error;
+  const originalWarn = console.warn;
+  
+  console.error = (...args: any[]) => {
+    if (!args || args.length === 0) {
+      return originalError.apply(console, args);
+    }
+
+    const message = String(args[0]);
+
+    // Suppress React render phase setState warnings from sonner/toast/UI library internals
+    if (
+      /Cannot update a component.*while rendering a different component/i.test(message) ||
+      /Cannot update a component|setState|state update/i.test(message)
+    ) {
+      if (/ForwardRef|Toaster|sonner|toast/i.test(args.join('|'))) {
+        return; // Suppressed - known library internals issue
+      }
+    }
+
+    return originalError.apply(console, args);
+  };
+
+  console.warn = (...args: any[]) => {
+    const message = String(args[0]);
+    if (/sonner|toast|Toaster|ForwardRef/i.test(message)) {
+      return; // Suppress sonner warnings
+    }
+    return originalWarn.apply(console, args);
+  };
+}
+
+
+// Main app routes and logic (without Toaster)
+const AppRoutes = () => (
+  <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <AuthProvider>
+      <Suspense fallback={
+        <div className="min-h-screen flex items-center justify-center bg-background">
+          <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
+        </div>
+      }>
+      <Routes>
+        {/* Root redirect */}
+        <Route path="/" element={<Navigate to="/login" replace />} />
+
+        {/* Universal Auth */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/admin" element={<AdminLogin />} />
+        <Route path="/admin/secretary" element={<ExecutiveAdminDashboard />} />
+        <Route path="/admin/secretary/profile" element={<SecretaryProfile />} />
+        <Route path="/admin/change-password" element={<ChangePassword />} />
+
+        {/* Super Admin Routes */}
+        <Route path="/admin/superadmin" element={<SuperAdminDashboard />} />
+        <Route path="/admin/superadmin/admins" element={<SuperAdminAdmins />} />
+        <Route path="/admin/superadmin/timetable" element={<SuperAdminTimeTable />} />
+        <Route path="/admin/superadmin/students" element={<SuperAdminStudents />} />
+        <Route path="/admin/superadmin/students/:id" element={<SuperAdminStudentProfile />} />
+        <Route path="/admin/superadmin/faculty" element={<SuperAdminFaculty />} />
+        <Route path="/admin/superadmin/faculty/:id" element={<SuperAdminFacultyProfile />} />
+        <Route path="/admin/superadmin/departments" element={<SuperAdminDepartments />} />
+        <Route path="/admin/superadmin/classes" element={<SuperAdminClasses />} />
+        <Route path="/admin/superadmin/reports" element={<SuperAdminReports />} />
+        <Route path="/admin/superadmin/backup" element={<SuperAdminBackup />} />
+        <Route path="/admin/superadmin/announcements" element={<SuperAdminAnnouncements />} />
+        <Route path="/admin/superadmin/announcements/:id" element={<SuperAdminAnnouncementDetail />} />
+        <Route path="/admin/superadmin/subjects" element={<SuperAdminSubjectManagement />} />
+
+        {/* Executive Admin Routes */}
+        <Route path="/admin/executive/*" element={<ExecutiveAdminRoutes />} />
+
+        {/* Academic Admin Routes */}
+        <Route path="/admin/academic" element={<AcademicAdminDashboard />} />
+        <Route path="/admin/academic/students" element={<AcademicStudents />} />
+        <Route path="/admin/academic/faculty" element={<AcademicFaculty />} />
+        <Route path="/admin/academic/departments" element={<AcademicDepartments />} />
+        <Route path="/admin/academic/reports" element={<AcademicReports />} />
+        <Route path="/admin/academic/announcements" element={<AcademicAnnouncements />} />
+        <Route path="/admin/academic/announcements/:id" element={<AcademicAnnouncementDetail />} />
+
+        {/* Department Admin Routes */}
+        <Route path="/admin/department-admin/*" element={<DepartmentAdminRoutes />} />
+
+        {/* Exam Cell Admin Routes */}
+        <Route path="/admin/exam-cell/*" element={<ExamCellRoutes />} />
+
+        {/* Student Routes */}
+        <Route path="/student/*" element={<StudentRoutes />} />
+
+        {/* Faculty Routes */}
+        <Route path="/faculty/*" element={<FacultyRoutes />} />
+
+        {/* Redirects */}
+        <Route path="/dashboard" element={<Navigate to="/" replace />} />
+        {/* NotFound for all unmatched routes */}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+      </Suspense>
+    </AuthProvider>
+  </BrowserRouter>
+);
+
+const App = () => {
+  return (
+    <>
+      <Toaster />
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          {/* App routes run independently */}
+          <AppRoutes />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </>
+  );
+};
+
+export default App;
