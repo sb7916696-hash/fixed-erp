@@ -55,7 +55,7 @@ export default function MainLayout({ children }: { children?: ReactNode }) {
       />
 
       <div className={cn(
-        'flex-1 transition-all duration-300 ease-in-out min-h-screen relative flex flex-col',
+        'flex-1 min-w-0 w-full max-w-full transition-all duration-300 ease-in-out min-h-screen relative flex flex-col',
         'ml-0',
         isSidebarCollapsed ? 'lg:ml-20' : 'lg:ml-[280px]'
       )}>
@@ -67,7 +67,7 @@ export default function MainLayout({ children }: { children?: ReactNode }) {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
-          className="p-4 md:p-6 lg:p-8 pb-24 lg:pb-8 max-w-7xl mx-auto w-full flex-1"
+          className="p-4 md:p-6 lg:p-8 pb-24 lg:pb-8 max-w-7xl mx-auto w-full flex-1 min-w-0"
         >
           {children || <Outlet />}
         </motion.main>

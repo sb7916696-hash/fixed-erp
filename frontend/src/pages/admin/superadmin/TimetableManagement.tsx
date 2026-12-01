@@ -167,13 +167,13 @@ export default function TimetableManagement() {
 
   return (
     <>
-      <div className="p-6 bg-gray-50 min-h-screen">
-        <div className="max-w-7xl mx-auto">
+      <div className="space-y-6">
+        <div className="w-full">
           {/* Header with Notifications */}
           <div className="mb-6">
-            <div className="flex justify-between items-center mb-4">
-              <h1 className="text-3xl font-bold text-gray-900">Timetable Management</h1>
-              <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-4">
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Timetable Management</h1>
+              <div className="flex flex-wrap gap-2">
                 <Button onClick={() => setShowBulkUploadModal(true)} className="bg-green-600 hover:bg-green-700">
                   <Upload className="w-4 h-4 mr-2" />
                   Bulk Upload
@@ -454,7 +454,7 @@ export default function TimetableManagement() {
                   </ul>
                 </div>
 
-                <div className="mt-6 flex gap-3 justify-end">
+                <div className="mt-6 flex flex-wrap gap-3 justify-end">
                   <Button variant="outline" onClick={downloadTemplate}>
                     Download Template
                   </Button>

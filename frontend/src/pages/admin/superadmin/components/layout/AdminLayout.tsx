@@ -74,27 +74,27 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
       {/* Main Content Area */}
       <div className={cn(
-        "flex-1 flex flex-col transition-all duration-300",
+        "flex-1 min-w-0 w-full max-w-full flex flex-col transition-all duration-300",
         "ml-0",
         collapsed ? "lg:ml-20" : "lg:ml-[280px]"
       )}>
         {/* Header Bar - Hidden on Mobile */}
         <header className="sticky top-0 z-40 h-16 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60 hidden lg:block">
-          <div className="flex h-full items-center justify-between px-8">
-            <div className="flex items-center gap-3">
-               <div className="h-2 w-2 rounded-full bg-success animate-pulse" />
-               <span className="text-foreground font-semibold">
+          <div className="flex h-full items-center justify-between px-4 xl:px-8 gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+               <div className="h-2 w-2 rounded-full bg-success animate-pulse shrink-0" />
+               <span className="text-foreground font-semibold truncate">
                  Welcome, <span className="text-primary">{user.name || 'Admin'}</span>
                </span>
             </div>
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-4 shrink-0">
               <IntegratedNotificationBell />
             </div>
           </div>
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-4 sm:p-5 md:p-8 lg:p-10 pb-24 lg:pb-10 max-w-7xl mx-auto w-full transition-all">
+        <main className="flex-1 min-w-0 p-4 sm:p-5 md:p-6 lg:p-8 pb-24 lg:pb-10 max-w-7xl mx-auto w-full transition-all">
           {children}
         </main>
       </div>

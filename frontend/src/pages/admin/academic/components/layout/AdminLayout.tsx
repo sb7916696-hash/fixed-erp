@@ -63,11 +63,11 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       />
 
       <div className={cn(
-        "flex-1 flex flex-col transition-all duration-300 min-h-screen",
+        "flex-1 min-w-0 w-full max-w-full flex flex-col transition-all duration-300 min-h-screen",
         "ml-0",
         collapsed ? "lg:ml-20" : "lg:ml-[280px]"
       )}>
-        <main className="flex-1 p-4 md:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+        <main className="flex-1 min-w-0 p-4 md:p-6 lg:p-8 max-w-7xl mx-auto w-full">
           {children}
         </main>
       </div>

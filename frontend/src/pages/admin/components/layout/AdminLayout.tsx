@@ -20,6 +20,8 @@ import {
   Clock,
   ChevronLeft,
   ChevronRight,
+  Menu,
+  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -102,7 +104,18 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     const saved = localStorage.getItem('admin_sidebar_open');
     return saved !== null ? JSON.parse(saved) : true;
   });
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -152,21 +165,46 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       ? 'Exam Cell Admin' 
       : (user.role.charAt(0).toUpperCase() + user.role.slice(1));
 
+  const effectiveSidebarOpen = isMobileMenuOpen || sidebarOpen;
+
   return (
-    <div className="min-h-screen flex w-full bg-background">
+    <div className="min-h-screen flex flex-col lg:flex-row w-full bg-background relative overflow-x-hidden">
+      {/* Mobile Top Bar */}
+      <div className="lg:hidden flex items-center justify-between px-4 py-3 bg-[#800000] text-white shadow-md z-[60] sticky top-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <GraduationCap className="w-6 h-6 text-white shrink-0" />
+          <span className="font-serif font-bold text-base truncate">{userRoleDisplay}</span>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <IntegratedNotificationBell darkNav />
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+            aria-label="Toggle Menu"
+          >
+            {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
+      </div>
+
       {/* Sidebar */}
       <motion.aside
         initial={false}
-        animate={{ width: sidebarOpen ? 280 : 80 }}
+        animate={{ width: effectiveSidebarOpen ? 280 : 80 }}
         transition={{ duration: 0.3, ease: "easeInOut" }}
-        className="fixed left-0 top-0 h-screen bg-sidebar z-50 flex flex-col shadow-xl"
+        className={cn(
+          "fixed left-0 top-0 h-screen h-[100dvh] max-w-[85vw] bg-sidebar z-[100] lg:z-50 flex flex-col shadow-xl transition-transform duration-300",
+          "max-lg:-translate-x-full lg:translate-x-0",
+          isMobileMenuOpen && "max-lg:translate-x-0"
+        )}
         style={{ pointerEvents: 'auto' }}
       >
         {/* Header / User Info Section */}
         <div className="p-4 border-b border-sidebar-border bg-sidebar-accent/10">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-3">
             <AnimatePresence>
-              {sidebarOpen ? (
+              {effectiveSidebarOpen ? (
                 <motion.div
                   key="expanded-user"
                   initial={{ opacity: 0, x: -20 }}
@@ -207,6 +245,16 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 </motion.div>
               )}
             </AnimatePresence>
+            {isMobileMenuOpen && (
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="lg:hidden p-1.5 text-white/70 hover:text-white shrink-0"
+                aria-label="Close Menu"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -227,6 +275,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                     onMouseDown={(e) => {
                       e.preventDefault();
                       navigate(item.path);
+                      setIsMobileMenuOpen(false);
                     }}
                     style={{ pointerEvents: 'auto' }}
                     className={cn(
@@ -244,7 +293,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                     </div>
 
                     <AnimatePresence>
-                      {sidebarOpen && (
+                      {effectiveSidebarOpen && (
                         <motion.span
                           initial={{ opacity: 0, width: 0 }}
                           animate={{ opacity: 1, width: "auto" }}
@@ -286,7 +335,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           >
             <LogOut className="w-5 h-5 flex-shrink-0" />
             <AnimatePresence>
-              {sidebarOpen && (
+              {effectiveSidebarOpen && (
                 <motion.span
                   initial={{ opacity: 0, width: 0 }}
                   animate={{ opacity: 1, width: "auto" }}
@@ -307,7 +356,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
               setSidebarOpen((prev: boolean) => !prev);
             }}
             style={{ pointerEvents: 'auto' }}
-            className="w-full flex items-center justify-center gap-3 px-3 py-3 rounded-xl bg-sidebar-accent/30 text-white/70 hover:bg-sidebar-accent hover:text-white transition-all border border-white/5 cursor-pointer"
+            className="hidden lg:flex w-full items-center justify-center gap-3 px-3 py-3 rounded-xl bg-sidebar-accent/30 text-white/70 hover:bg-sidebar-accent hover:text-white transition-all border border-white/5 cursor-pointer"
           >
             {sidebarOpen ? (
               <>
@@ -322,9 +371,9 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       </motion.aside>
 
       {/* Main content */}
-      <div className={cn('flex-1 transition-all duration-300', sidebarOpen ? 'ml-[280px]' : 'ml-[80px]')}>
+      <div className={cn('flex-1 min-w-0 w-full max-w-full flex flex-col transition-all duration-300 ml-0', sidebarOpen ? 'lg:ml-[280px]' : 'lg:ml-[80px]')}>
         {/* Header */}
-        <header className="sticky top-0 z-40 h-16 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
+        <header className="hidden lg:block sticky top-0 z-40 h-16 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
           <div className="flex h-full items-center justify-end px-6">
             <div className="flex items-center gap-6">
               <div className="hidden md:flex flex-col items-end">
@@ -373,8 +422,21 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         </header>
 
         {/* Page content */}
-        <main className="p-6 animate-fade-in">{children}</main>
+        <main className="flex-1 min-w-0 p-4 sm:p-6 animate-fade-in max-w-7xl mx-auto w-full">{children}</main>
       </div>
+
+      {/* Mobile Overlay */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[45] lg:hidden"
+            onClick={() => setIsMobileMenuOpen(false)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

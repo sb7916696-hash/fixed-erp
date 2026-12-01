@@ -357,8 +357,8 @@ export default function SuperAdminStudents() {
         </div>
 
         {/* Filters */}
-        <div className="flex flex-col sm:flex-row gap-4 p-4 bg-card rounded-lg border border-border shadow-sm items-end">
-          <div className="flex-1">
+        <div className="flex flex-col sm:flex-row gap-4 p-4 bg-card rounded-lg border border-border shadow-sm items-stretch sm:items-end">
+          <div className="w-full sm:flex-1">
             <Select value={academicYearFilter} onValueChange={setAcademicYearFilter}>
               <SelectTrigger>
                 <SelectValue placeholder="All Academic Years" />
@@ -371,7 +371,7 @@ export default function SuperAdminStudents() {
               </SelectContent>
             </Select>
           </div>
-          <div className="flex-1">
+          <div className="w-full sm:flex-1">
             <Select value={yearFilter} onValueChange={setYearFilter}>
               <SelectTrigger>
                 <SelectValue placeholder="All Years" />

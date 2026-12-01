@@ -108,13 +108,15 @@ export function AppSidebar({
     return name.split(' ').map(n => n[0]).join('').toUpperCase() || 'F';
   };
 
+  const effectiveCollapsed = collapsed && !isMobileMenuOpen;
+
   return (
     <motion.aside
       initial={false}
-      animate={{ width: collapsed ? 80 : 280 }}
+      animate={{ width: effectiveCollapsed ? 80 : 280 }}
       transition={{ duration: 0.3, ease: "easeInOut" }}
       className={cn(
-        "fixed left-0 top-0 h-screen bg-sidebar flex flex-col shadow-xl transition-all duration-300",
+        "fixed left-0 top-0 h-screen h-[100dvh] max-w-[85vw] lg:max-w-none bg-sidebar flex flex-col shadow-xl transition-all duration-300",
         "z-[100] lg:z-50",
         // Mobile visibility
         "max-lg:-translate-x-full lg:translate-x-0",
@@ -125,7 +127,7 @@ export function AppSidebar({
       <div className="p-4 border-b border-sidebar-border flex items-center justify-between">
         <div className="flex items-center gap-3 overflow-hidden">
           <AnimatePresence>
-            {!collapsed && (
+            {!effectiveCollapsed && (
               <motion.div
                 initial={{ opacity: 0, width: 0 }}
                 animate={{ opacity: 1, width: "auto" }}
@@ -164,7 +166,7 @@ export function AppSidebar({
               </motion.div>
             )}
           </AnimatePresence>
-          {collapsed && (
+          {effectiveCollapsed && (
             <div className="w-12 h-12 rounded-full bg-sidebar-accent flex items-center justify-center text-white shrink-0">
               <span className="font-bold">N</span>
             </div>
@@ -211,7 +213,7 @@ export function AppSidebar({
                     )}
                   />
                   <AnimatePresence>
-                    {!collapsed && (
+                    {!effectiveCollapsed && (
                       <motion.span
                         initial={{ opacity: 0, width: 0 }}
                         animate={{ opacity: 1, width: "auto" }}
@@ -254,7 +256,7 @@ export function AppSidebar({
                   )}
                 />
                 <AnimatePresence>
-                  {!collapsed && (
+                  {!effectiveCollapsed && (
                     <motion.span
                       initial={{ opacity: 0, width: 0 }}
                       animate={{ opacity: 1, width: "auto" }}
@@ -297,7 +299,7 @@ export function AppSidebar({
                     )}
                   />
                   <AnimatePresence>
-                    {!collapsed && (
+                    {!effectiveCollapsed && (
                       <motion.span
                         initial={{ opacity: 0, width: 0 }}
                         animate={{ opacity: 1, width: "auto" }}
@@ -342,7 +344,7 @@ export function AppSidebar({
                   )}
                 />
                 <AnimatePresence>
-                  {!collapsed && (
+                  {!effectiveCollapsed && (
                     <motion.span
                       initial={{ opacity: 0, width: 0 }}
                       animate={{ opacity: 1, width: "auto" }}
@@ -383,7 +385,7 @@ export function AppSidebar({
                 )}
               />
               <AnimatePresence>
-                {!collapsed && (
+                {!effectiveCollapsed && (
                   <motion.span
                     initial={{ opacity: 0, width: 0 }}
                     animate={{ opacity: 1, width: "auto" }}
@@ -424,7 +426,7 @@ export function AppSidebar({
                   )}
                 />
                 <AnimatePresence>
-                  {!collapsed && (
+                  {!effectiveCollapsed && (
                     <motion.span
                       initial={{ opacity: 0, width: 0 }}
                       animate={{ opacity: 1, width: "auto" }}
@@ -450,12 +452,12 @@ export function AppSidebar({
           onClick={handleLogout}
           className={cn(
             "w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-destructive/90 text-white hover:bg-destructive transition-colors",
-            collapsed && "px-0"
+            effectiveCollapsed && "px-0"
           )}
         >
           <LogOut className="w-5 h-5 flex-shrink-0" />
           <AnimatePresence>
-            {!collapsed && (
+            {!effectiveCollapsed && (
               <motion.span
                 initial={{ opacity: 0, width: 0 }}
                 animate={{ opacity: 1, width: "auto" }}

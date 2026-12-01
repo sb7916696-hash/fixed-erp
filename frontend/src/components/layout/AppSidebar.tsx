@@ -49,16 +49,18 @@ export function AppSidebar({
   const location = useLocation();
   const { user } = useAuth();
 
+  const effectiveCollapsed = collapsed && !isMobileMenuOpen;
+
   return (
     <motion.aside
       initial={false}
       // On mobile we force width to 280 when open, on desktop we use the collapsed state
       animate={{ 
-        width: collapsed ? 80 : 280,
+        width: effectiveCollapsed ? 80 : 280,
       }}
       transition={{ duration: 0.3, ease: "easeInOut" }}
       className={cn(
-        "fixed left-0 top-0 h-screen bg-sidebar z-[100] lg:z-50 flex flex-col shadow-2xl transition-transform duration-300",
+        "fixed left-0 top-0 h-screen h-[100dvh] max-w-[85vw] lg:max-w-none bg-sidebar z-[100] lg:z-50 flex flex-col shadow-2xl transition-transform duration-300",
         // Mobile: Hidden by default, translate back in when open
         "max-lg:-translate-x-full lg:translate-x-0",
         isMobileMenuOpen && "max-lg:translate-x-0"
@@ -71,7 +73,7 @@ export function AppSidebar({
             <GraduationCap className="w-6 h-6 text-white" />
           </div>
           <AnimatePresence>
-            {!collapsed && (
+            {!effectiveCollapsed && (
               <motion.div
                 initial={{ opacity: 0, width: 0 }}
                 animate={{ opacity: 1, width: "auto" }}
@@ -133,7 +135,7 @@ export function AppSidebar({
                     )}
                   />
                   <AnimatePresence>
-                    {!collapsed && (
+                    {!effectiveCollapsed && (
                       <motion.span
                         initial={{ opacity: 0, width: 0 }}
                         animate={{ opacity: 1, width: "auto" }}

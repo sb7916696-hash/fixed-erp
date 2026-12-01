@@ -19,6 +19,10 @@ const Timetable = (sequelize) => {
       type: DataTypes.ENUM('odd', 'even'),
       allowNull: false,
     },
+    year: {
+      type: DataTypes.STRING(10),
+      allowNull: true,
+    },
     department_id: {
       type: DataTypes.INTEGER,
       allowNull: true,

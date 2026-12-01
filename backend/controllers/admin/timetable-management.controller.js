@@ -3,6 +3,8 @@ import asyncHandler from '../../middleware/async.js';
 import { models } from '../../models/index.js';
 
 const {
+  Timetable,
+  TimetableSlot,
   TimetableMaster,
   TimetableDetails,
   TimetableStaffAlteration,
@@ -17,7 +19,7 @@ const {
 } = models;
 
 // @desc      Get all timetables with filters
-// @route     GET /api/v1/timetable/management
+// @route     GET /api/v1/timetable-management
 // @access    Private
 export const getTimetables = asyncHandler(async (req, res, next) => {
   try {
@@ -30,14 +32,13 @@ export const getTimetables = asyncHandler(async (req, res, next) => {
     if (year) where.year = year;
     if (status) where.status = status;
 
-    const timetables = await TimetableMaster.findAll({
+    const timetables = await Timetable.findAll({
       where,
       include: [
         { model: Department, as: 'department', attributes: ['id', 'short_name'] },
-        { model: User, as: 'incharge', attributes: ['id', 'name', 'email'] },
         { model: User, as: 'creator', attributes: ['id', 'name'] }
       ],
-      order: [['createdAt', 'DESC']]
+      order: [['created_at', 'DESC']]
     });
 
     res.status(200).json({ success: true, data: timetables });
@@ -47,22 +48,22 @@ export const getTimetables = asyncHandler(async (req, res, next) => {
 });
 
 // @desc      Get single timetable with details
-// @route     GET /api/v1/timetable/management/:id
+// @route     GET /api/v1/timetable-management/:id
 // @access    Private
 export const getTimetableById = asyncHandler(async (req, res, next) => {
   try {
-    const timetable = await TimetableMaster.findByPk(req.params.id, {
+    const timetable = await Timetable.findByPk(req.params.id, {
       include: [
         { model: Department, as: 'department' },
         {
-          model: TimetableDetails,
-          as: 'details',
+          model: TimetableSlot,
+          as: 'slots',
           include: [
             { model: Class, as: 'class' },
             { model: Subject, as: 'subject' },
-            { model: Faculty, as: 'faculty', attributes: ['faculty_id', 'first_name', 'last_name'] }
+            { model: Faculty, as: 'faculty', attributes: ['faculty_id', 'Name', 'faculty_college_code'] }
           ],
-          order: [['day_of_week', 'ASC'], ['period_number', 'ASC']]
+          order: [['day', 'ASC'], ['period_number', 'ASC']]
         }
       ]
     });
@@ -89,7 +90,7 @@ export const getTimetableById = asyncHandler(async (req, res, next) => {
 });
 
 // @desc      Create new timetable
-// @route     POST /api/v1/timetable/management
+// @route     POST /api/v1/timetable-management
 // @access    Private/SuperAdmin
 export const createTimetable = asyncHandler(async (req, res, next) => {
   try {
@@ -98,8 +99,8 @@ export const createTimetable = asyncHandler(async (req, res, next) => {
       academic_year,
       semester,
       department_id,
+      class_id,
       year,
-      timetable_incharge_id,
       periods
     } = req.body;
 
@@ -107,41 +108,42 @@ export const createTimetable = asyncHandler(async (req, res, next) => {
       return next(new ErrorResponse('Missing required fields', 400));
     }
 
-    // Create timetable master
-    const timetable = await TimetableMaster.create({
-      name,
-      academic_year,
+    // Create timetable record in timetables table
+    const timetable = await Timetable.create({
+      name: name.toString().trim(),
+      academic_year: academic_year.toString().trim(),
       semester,
-      department_id: parseInt(department_id),
-      year,
-      timetable_incharge_id: timetable_incharge_id ? parseInt(timetable_incharge_id) : null,
+      department_id: parseInt(department_id, 10),
+      class_id: class_id ? parseInt(class_id, 10) : null,
+      year: year || null,
       status: 'draft',
       created_by: req.user.id
     });
 
-    // Create period details
+    // Create period slots if provided
     if (periods && Array.isArray(periods)) {
       for (const period of periods) {
-        await TimetableDetails.create({
+        await TimetableSlot.create({
           timetable_id: timetable.id,
-          class_id: period.class_id,
-          day_of_week: period.day_of_week,
+          class_id: period.class_id || null,
+          day: period.day || period.day_of_week,
           period_number: period.period_number,
+          start_time: period.start_time || '09:00:00',
+          end_time: period.end_time || '09:50:00',
           subject_id: period.subject_id || null,
           faculty_id: period.faculty_id || null,
-          room_number: period.room_number || null,
-          period_type: period.period_type || 'lecture',
-          is_break: period.is_break || false,
-          status: 'pending'
+          room: period.room || period.room_number || null,
+          type: period.type || period.period_type || 'lecture',
+          status: 'active'
         });
       }
     }
 
     // Reload with associations
-    const createdTimetable = await TimetableMaster.findByPk(timetable.id, {
+    const createdTimetable = await Timetable.findByPk(timetable.id, {
       include: [
-        { model: Department, as: 'department' },
-        { model: TimetableDetails, as: 'details' }
+        { model: Department, as: 'department', attributes: ['id', 'short_name', 'full_name'] },
+        { model: TimetableSlot, as: 'slots' }
       ]
     });
 
@@ -166,7 +168,7 @@ export const bulkUploadTimetable = asyncHandler(async (req, res, next) => {
       return next(new ErrorResponse('Invalid request format', 400));
     }
 
-    const timetable = await TimetableMaster.findByPk(timetable_id);
+    const timetable = await Timetable.findByPk(timetable_id);
     if (!timetable) {
       return next(new ErrorResponse('Timetable not found', 404));
     }

@@ -62,7 +62,7 @@ export function MainLayout({ children }: MainLayoutProps) {
         animate={{ opacity: 1 }}
         transition={{ duration: 0.3 }}
         className={cn(
-          "flex-1 transition-all duration-300 min-h-screen",
+          "flex-1 min-w-0 w-full max-w-full transition-all duration-300 min-h-screen",
           // Mobile: No margin
           "ml-0",
           // Tablet/Desktop: Respect sidebar width

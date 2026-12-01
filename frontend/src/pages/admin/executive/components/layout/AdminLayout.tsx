@@ -67,23 +67,23 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       />
 
       <div className={cn(
-        "flex-1 flex flex-col transition-all duration-300 min-h-screen",
+        "flex-1 min-w-0 w-full max-w-full flex flex-col transition-all duration-300 min-h-screen",
         "ml-0",
         collapsed ? "lg:ml-20" : "lg:ml-[280px]"
       )}>
         <header className="sticky top-0 z-40 h-16 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
-          <div className="flex h-full items-center justify-between px-4 md:px-6">
-            <h1 className="text-sm md:text-xl font-bold text-foreground truncate">
+          <div className="flex h-full items-center justify-between px-4 md:px-6 gap-3">
+            <h1 className="text-sm md:text-xl font-bold text-foreground truncate min-w-0">
               {user?.role === 'secretary' ? 'Secretary Panel' : 'Executive Panel'}
             </h1>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <LeaveNotificationBell />
               <IntegratedNotificationBell />
             </div>
           </div>
         </header>
 
-        <main className="flex-1 p-4 md:p-6 lg:p-8 w-full">
+        <main className="flex-1 min-w-0 p-4 md:p-6 lg:p-8 w-full max-w-7xl mx-auto">
           {children}
         </main>
       </div>

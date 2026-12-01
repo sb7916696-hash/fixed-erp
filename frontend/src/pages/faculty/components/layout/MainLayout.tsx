@@ -85,21 +85,18 @@ export function MainLayout({ children, hideHeader = false }: MainLayoutProps) {
         setIsMobileMenuOpen={setIsMobileMenuOpen}
       />
 
-      <motion.div
-        initial={false}
-        animate={{
-          marginLeft: typeof window !== 'undefined' && window.innerWidth >= 1024
-            ? (collapsed ? 80 : 280)
-            : 0
-        }}
-        transition={{ duration: 0.3, ease: "easeInOut" }}
-        className="flex-1 min-h-screen relative flex flex-col w-full"
+      <div
+        className={cn(
+          "flex-1 min-w-0 w-full max-w-full min-h-screen relative flex flex-col transition-all duration-300",
+          "ml-0",
+          collapsed ? "lg:ml-20" : "lg:ml-[280px]"
+        )}
       >
         {/* Header */}
         {!hideHeader && (
           <header className="sticky top-0 z-40 h-16 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
-            <div className="flex h-full items-center justify-end px-6">
-              <div className="flex items-center gap-6">
+            <div className="flex h-full items-center justify-end px-4 sm:px-6">
+              <div className="flex items-center gap-4 sm:gap-6">
                 <div className="hidden md:flex flex-col items-end border-r pr-6 border-border/50">
                   <div className="flex items-center gap-2 text-sm font-bold text-foreground font-serif">
                     <Calendar className="w-4 h-4 text-primary" />
@@ -121,13 +118,13 @@ export function MainLayout({ children, hideHeader = false }: MainLayoutProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.3 }}
-          className="flex-1"
+          className="flex-1 min-w-0"
         >
           <div className="p-4 md:p-6 lg:p-8 pb-24 lg:pb-8 max-w-7xl mx-auto w-full">
             {children}
           </div>
         </motion.main>
-      </motion.div>
+      </div>
 
       {/* Mobile Bottom Navigation */}
       <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />

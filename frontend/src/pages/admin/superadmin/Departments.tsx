@@ -101,10 +101,15 @@ export default function SuperAdminDepartments() {
       const url = formModal.mode === 'add' ? '/api/v1/departments' : `/api/v1/departments/${formModal.data?.id}`;
       const method = formModal.mode === 'add' ? 'POST' : 'PUT';
 
+      const payload = {
+        short_name: (data.code || '').trim(),
+        full_name: (data.name || '').trim(),
+      };
+
       const response = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
+        body: JSON.stringify(payload)
       });
 
       const result = await response.json();

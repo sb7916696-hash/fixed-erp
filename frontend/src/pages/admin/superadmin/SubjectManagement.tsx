@@ -491,12 +491,12 @@ PLC,Placement Drive,Computer Science,0,Seminar,false,false,active`;
 
   return (
     <AdminLayout>
-      <div className="p-6 bg-gray-50 min-h-screen">
-        <div className="max-w-7xl mx-auto">
+      <div className="space-y-6">
+        <div className="w-full">
           {/* Header */}
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between mb-6">
-            <h1 className="text-3xl font-bold text-gray-900">Subject Management</h1>
-            <div className="flex flex-wrap justify-start gap-2 md:justify-end">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Subject Management</h1>
+            <div className="flex flex-wrap justify-start gap-2 sm:justify-end">
               <Button
                 onClick={() => setBulkUploadModal({ ...bulkUploadModal, open: true })}
                 className="bg-green-600 hover:bg-green-700"
@@ -553,61 +553,100 @@ PLC,Placement Drive,Computer Science,0,Seminar,false,false,active`;
             ) : subjects.length === 0 ? (
               <div className="p-8 text-center text-gray-500">No subjects found</div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[900px] table-auto">
-                  <thead className="bg-gray-100 border-b">
-                    <tr>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700 whitespace-nowrap">Code</th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700 whitespace-nowrap">Name</th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700 whitespace-nowrap">Department</th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700 whitespace-nowrap">Type</th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700 whitespace-nowrap">Credits</th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700 whitespace-nowrap">Lab</th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700 whitespace-nowrap">Status</th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700 whitespace-nowrap">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y">
-                    {subjects.map(subject => (
-                      <tr key={subject.id} className="hover:bg-gray-50">
-                        <td className="px-6 py-3 text-sm font-medium text-gray-900 whitespace-nowrap">{subject.code}</td>
-                        <td className="px-6 py-3 text-sm text-gray-600 max-w-[240px] truncate" title={subject.name}>{subject.name}</td>
-                        <td className="px-6 py-3 text-sm text-gray-600 whitespace-nowrap">{subject.department?.short_name}</td>
-                        <td className="px-6 py-3 text-sm text-gray-600 whitespace-nowrap">{subject.type}</td>
-                        <td className="px-6 py-3 text-sm text-gray-600 whitespace-nowrap">{subject.credits}</td>
-                        <td className="px-6 py-3 text-sm text-gray-600 whitespace-nowrap">
-                          {subject.is_laboratory ? '✓ Lab' : '—'}
-                        </td>
-                        <td className="px-6 py-3 text-sm whitespace-nowrap">
-                          <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                            subject.status === 'active' ? 'bg-green-100 text-green-800' :
-                            subject.status === 'inactive' ? 'bg-yellow-100 text-yellow-800' :
-                            'bg-gray-100 text-gray-800'
-                          }`}>
-                            {subject.status}
-                          </span>
-                        </td>
-                        <td className="px-6 py-3 text-sm flex gap-2">
-                          <button
-                            onClick={() => handleEditClick(subject)}
-                            className="text-blue-600 hover:text-blue-900"
-                            title="Edit subject"
-                          >
-                            <Edit2 className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => setDeleteDialog({ open: true, data: subject })}
-                            className="text-red-600 hover:text-red-900"
-                            title="Delete subject"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </td>
+              <>
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full min-w-[760px] table-auto">
+                    <thead className="bg-gray-100 border-b">
+                      <tr>
+                        <th className="px-4 lg:px-6 py-3 text-left text-sm font-semibold text-gray-700 whitespace-nowrap">Code</th>
+                        <th className="px-4 lg:px-6 py-3 text-left text-sm font-semibold text-gray-700 whitespace-nowrap">Name</th>
+                        <th className="px-4 lg:px-6 py-3 text-left text-sm font-semibold text-gray-700 whitespace-nowrap">Department</th>
+                        <th className="px-4 lg:px-6 py-3 text-left text-sm font-semibold text-gray-700 whitespace-nowrap">Type</th>
+                        <th className="px-4 lg:px-6 py-3 text-left text-sm font-semibold text-gray-700 whitespace-nowrap">Credits</th>
+                        <th className="px-4 lg:px-6 py-3 text-left text-sm font-semibold text-gray-700 whitespace-nowrap">Lab</th>
+                        <th className="px-4 lg:px-6 py-3 text-left text-sm font-semibold text-gray-700 whitespace-nowrap">Status</th>
+                        <th className="px-4 lg:px-6 py-3 text-left text-sm font-semibold text-gray-700 whitespace-nowrap">Actions</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y">
+                      {subjects.map(subject => (
+                        <tr key={subject.id} className="hover:bg-gray-50">
+                          <td className="px-4 lg:px-6 py-3 text-sm font-medium text-gray-900 whitespace-nowrap">{subject.code}</td>
+                          <td className="px-4 lg:px-6 py-3 text-sm text-gray-600 max-w-[240px] truncate" title={subject.name}>{subject.name}</td>
+                          <td className="px-4 lg:px-6 py-3 text-sm text-gray-600 whitespace-nowrap">{subject.department?.short_name}</td>
+                          <td className="px-4 lg:px-6 py-3 text-sm text-gray-600 whitespace-nowrap">{subject.type}</td>
+                          <td className="px-4 lg:px-6 py-3 text-sm text-gray-600 whitespace-nowrap">{subject.credits}</td>
+                          <td className="px-4 lg:px-6 py-3 text-sm text-gray-600 whitespace-nowrap">
+                            {subject.is_laboratory ? '✓ Lab' : '—'}
+                          </td>
+                          <td className="px-4 lg:px-6 py-3 text-sm whitespace-nowrap">
+                            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                              subject.status === 'active' ? 'bg-green-100 text-green-800' :
+                              subject.status === 'inactive' ? 'bg-yellow-100 text-yellow-800' :
+                              'bg-gray-100 text-gray-800'
+                            }`}>
+                              {subject.status}
+                            </span>
+                          </td>
+                          <td className="px-4 lg:px-6 py-3 text-sm whitespace-nowrap">
+                            <div className="flex items-center gap-2">
+                              <button
+                                onClick={() => handleEditClick(subject)}
+                                className="text-blue-600 hover:text-blue-900"
+                                title="Edit subject"
+                              >
+                                <Edit2 className="w-4 h-4" />
+                              </button>
+                              <button
+                                onClick={() => setDeleteDialog({ open: true, data: subject })}
+                                className="text-red-600 hover:text-red-900"
+                                title="Delete subject"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile Card View */}
+                <div className="grid grid-cols-1 gap-3 p-4 md:hidden">
+                  {subjects.map(subject => (
+                    <div key={subject.id} className="rounded-lg border border-gray-200 p-4 space-y-2 bg-white shadow-sm">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-gray-500">{subject.code}</p>
+                          <p className="text-sm font-bold text-gray-900 break-words">{subject.name}</p>
+                        </div>
+                        <span className={`shrink-0 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                          subject.status === 'active' ? 'bg-green-100 text-green-800' :
+                          subject.status === 'inactive' ? 'bg-yellow-100 text-yellow-800' :
+                          'bg-gray-100 text-gray-800'
+                        }`}>
+                          {subject.status}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 text-xs text-gray-600 pt-2 border-t">
+                        <div><span className="font-medium text-gray-500">Dept:</span> {subject.department?.short_name || '—'}</div>
+                        <div><span className="font-medium text-gray-500">Type:</span> {subject.type}</div>
+                        <div><span className="font-medium text-gray-500">Credits:</span> {subject.credits}</div>
+                        <div><span className="font-medium text-gray-500">Lab:</span> {subject.is_laboratory ? '✓ Lab' : '—'}</div>
+                      </div>
+                      <div className="flex justify-end gap-2 pt-2 border-t">
+                        <Button variant="outline" size="sm" onClick={() => handleEditClick(subject)} className="gap-1">
+                          <Edit2 className="w-3.5 h-3.5" /> Edit
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => setDeleteDialog({ open: true, data: subject })} className="gap-1 text-red-600 border-red-200 hover:bg-red-50">
+                          <Trash2 className="w-3.5 h-3.5" /> Delete
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
             )}
           </div>
         </div>
@@ -967,7 +1006,7 @@ PLC,Placement Drive,Computer Science,0,Seminar,false,false,active`;
                     </ul>
                   </div>
 
-                  <div className="mt-6 flex gap-3 justify-end">
+                  <div className="mt-6 flex flex-wrap gap-3 justify-end">
                     <Button
                       variant="outline"
                       onClick={downloadTemplate}

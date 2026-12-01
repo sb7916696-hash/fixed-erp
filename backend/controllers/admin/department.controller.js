@@ -60,11 +60,25 @@ export const getDepartment = asyncHandler(async (req, res, next) => {
     });
 });
 
+const buildDepartmentPayload = (body = {}) => {
+    const shortName = (body.code ?? body.short_name ?? '').toString().trim();
+    const fullName = (body.name ?? body.full_name ?? '').toString().trim();
+    return {
+        short_name: shortName,
+        full_name: fullName
+    };
+};
+
 // @desc      Create department
 // @route     POST /api/v1/departments
 // @access    Private/Admin
 export const createDepartment = asyncHandler(async (req, res, next) => {
-    const department = await Department.create(req.body);
+    const payload = buildDepartmentPayload(req.body);
+    if (!payload.short_name || !payload.full_name) {
+        return next(new ErrorResponse('Department code and name are required', 400));
+    }
+
+    const department = await Department.create(payload);
 
     res.status(201).json({
         success: true,
@@ -76,12 +90,18 @@ export const createDepartment = asyncHandler(async (req, res, next) => {
 // @route     PUT /api/v1/departments/:id
 // @access    Private/Admin
 export const updateDepartment = asyncHandler(async (req, res, next) => {
-    await Department.update(req.body, { where: { id: req.params.id } });
+    const payload = buildDepartmentPayload(req.body);
+    if (!payload.short_name || !payload.full_name) {
+        return next(new ErrorResponse('Department code and name are required', 400));
+    }
+
     const department = await Department.findByPk(req.params.id);
 
     if (!department) {
         return next(new ErrorResponse(`Department not found with id of ${req.params.id}`, 404));
     }
+
+    await department.update(payload);
 
     res.status(200).json({
         success: true,
